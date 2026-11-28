@@ -1,0 +1,47 @@
+[project]
+name = "so-survey-app"
+version = "0.1.0"
+description = "Application d'analyse Streamlit de l'enquête Stack Overflow 2026 (projet final Data Visualisation, ECE ING4)"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "pandas>=2.2",
+    "pyarrow>=15.0",
+    "matplotlib>=3.9",
+    "streamlit>=1.50",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=6.29",
+    "jupyterlab>=4.1",
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/so_survey"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "app"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "app"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["so_survey", "components"]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+extraPaths = ["src", "app"]

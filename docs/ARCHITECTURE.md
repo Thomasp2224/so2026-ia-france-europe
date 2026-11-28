@@ -1,0 +1,65 @@
+# Architecture technique
+
+> Premier document lu par le jury. Objectif : pouvoir suivre les données **du fichier brut
+> jusqu'à chaque figure**. À tenir à jour à chaque fusion d'axe. Les choix eux-mêmes sont
+> justifiés dans [DECISIONS.md](../DECISIONS.md).
+
+## 1. Principe : l'analyse est séparée de l'interface
+
+Règle du cours (partie V, activité 3) : pas de Streamlit dans la logique, pas d'analyse dans
+l'interface.
+
+| Couche | Fichiers | Importe Streamlit ? | Rôle |
+|---|---|---|---|
+| Ingestion | `get_data.py`, `src/so_survey/loading.py` | non | télécharger, contrôler, convertir en Parquet, charger |
+| Analyse | `src/so_survey/` : `regions.py`, `population.py`, `analysis.py`, `harmonisation.py`, `config.py` | non | définir France / Europe, filtrer, compter, comparer des parts avec leur marge, harmoniser 2025 → 2026 |
+| Interface | `app/streamlit_app.py`, `app/components.py`, `app/charts.py`, `app/views/` | oui | cache, filtres, garde-fous, mise en page, figures |
+
+Les fonctions de `src/so_survey/` sont pures (DataFrame → DataFrame), vérifiables dans un
+terminal (`uv run python`) et testées dans `tests/`.
+
+## 2. Circulation des données
+
+```mermaid
+flowchart LR
+    A[GitHub StackExchange/Survey<br/>media.githubusercontent.com] -->|get_data.py| B[data/raw/2026/<br/>survey_results_public.csv]
+    B -->|loading.csv_to_parquet<br/>contrôle ResponseId| C[data/processed/<br/>survey_2026.parquet]
+    C -->|loading.load_survey<br/>regions.add_region + in_scope| D[components.get_survey<br/>st.cache_data<br/>France + Europe]
+    D -->|components.common_selection<br/>filtre Statut professionnel| E[Sélection]
+    E -->|analysis.compare_shares| F[Table option × groupe :<br/>n, share, margin]
+    E -->|population.describe_groups| H[Populations : France n, Europe n]
+    H -->|components.enough_in_groups| G{chaque groupe ≥ 100 ?}
+    G -->|oui| I[charts.barh_compare → st.pyplot<br/>components.show_compare_chart]
+    G -->|non| J[st.warning, pas de figure]
+    F --> I
+    H -->|components.show_groups_population| K[Légende sous la figure]
+```
+
+## 3. Fonctionnalités → fichiers et fonctions
+
+| Fonctionnalité | Fichiers | Fonctions |
+|---|---|---|
+| Récupération des données | `get_data.py` | `fetch_year`, `download` |
+| Chargement contrôlé | `src/so_survey/loading.py` | `read_raw_csv`, `csv_to_parquet`, `load_survey` |
+| Population France / Europe | `src/so_survey/regions.py` | `EUROPE_COUNTRIES`, `add_region`, `in_scope` |
+| Navigation et filtres communs | `app/streamlit_app.py`, `app/components.py` | `sidebar_common_filters`, `common_selection`, `selection_label` |
+| Réinitialisation des filtres | `app/components.py` | `widget_key`, `reset_filters` |
+| Légende de population | `src/so_survey/population.py`, `app/components.py` | `describe_groups`, `groups_label`, `show_groups_population` |
+| Effectif minimal | `src/so_survey/config.py`, `app/components.py` | `MIN_RESPONDENTS`, `enough_respondents`, `enough_in_groups` |
+| Comparaison France / Europe | `src/so_survey/analysis.py` | `compare_shares`, `margin_95`, `compare_gaps` (criblage du notebook) |
+| Figure-clé et exploration | `app/charts.py`, `app/components.py` | `barh_compare`, `show_figure`, `show_compare_chart` |
+| Comparaison 2025 (option) | `src/so_survey/harmonisation.py` | `HarmonisationRule`, `harmonise` |
+| Tableau de bord principal | `app/views/dashboard.py` | — |
+| Axes 1 à 5 | `app/views/axe_<n>.py` | — |
+
+## 4. Cache et données de session
+
+| Emplacement | Élément | Durée de vie | Pourquoi |
+|---|---|---|---|
+| `@st.cache_data` | `components.get_survey(year)` | processus serveur, partagé | lire le Parquet et calculer la population France + Europe une seule fois |
+| `st.session_state["filters_version"]` | compteur de réinitialisation | session du navigateur | nouvelles clés = widgets remis à leur valeur par défaut |
+| `st.session_state["employment_<v>"]` | statuts professionnels sélectionnés | session du navigateur | filtre commun, dessiné dans le point d'entrée : conservé d'une page à l'autre |
+| `st.session_state["dashboard_question_<v>"]` | question explorée du tableau de bord | session du navigateur | onglet Explorer |
+| `st.session_state["axe<n>_question_<v>"]` | question explorée d'un axe | session du navigateur | clés préfixées par axe : pas de collision entre pages |
+
+> Ajouter ici toute nouvelle clé de session ou fonction mise en cache.
