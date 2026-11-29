@@ -29,7 +29,7 @@
 | 2 | Pourquoi les Français évitent-ils l'IA ? | `AIAvoid` | « n'évite pas » 24 % / 40 % ; écologie 19 % / 9 % | | `axe/2-…` |
 | 3 | Faut-il une offre souveraine (modèles français ou européens) ? | `LLMHaveWorkedWith` | Mistral AI 33 % / 13 % | Thomas | `axe/3-souverainete` |
 | 4 | Que délègue-t-on concrètement à l'IA ? | `KnowAgentDelegate` | aucune tâche déléguée 23 % / 17 % ; parmi les délégants, 5 tâches en médiane des deux côtés | Marwa | `axe/4-delegation` |
-| 5 | Comment les organisations encadrent-elles l'IA ? | `AIUse` | outils approuvés (`AITry`) 26 % / 33 % | | `axe/5-…` |
+| 5 | Comment les organisations encadrent-elles l'IA ? | `AITry` (+ `AIUse`) | « quelques outils approuvés » 26 % / 33 % ; 31 % / 45 % au-delà de 1 000 salariés | Antoine | `axe/5-gouvernance` |
 
 Écarts calculés par `notebooks/00_exploration_ia.ipynb`, tous au-delà de leur marge d'erreur.
 À noter : **pas d'écart net sur la confiance (`AITrust`) ni l'attitude (`AISentiment`)** : les
@@ -203,3 +203,44 @@ Page `app/views/axe_4.py`, logique `src/so_survey/delegation.py`, tests
   `AIWorkDoNotPlanToUse`, filtre « écarts nets seulement ») · Données (export CSV).
 - ✅ **Indicateurs** : part de non-délégants et nombre médian de tâches par délégant, France et
   Europe ; « – » sous 100 répondants.
+
+## Axe 5 · Organisation et gouvernance de l'IA (Antoine)
+
+Page `app/views/axe_5.py`, logique `src/so_survey/governance.py`, tests
+`tests/test_governance.py`, exploration `notebooks/05_gouvernance_ia.ipynb`.
+
+- ✅ **Question** : comment les organisations encadrent-elles l'usage de l'IA, et la France se
+  distingue-t-elle ? Décision de l'ESN : comment structurer sa charte d'usage pour éviter le
+  *Shadow AI* (usage d'outils non validés).
+- ✅ **Message de l'axe** : « Les organisations françaises encadrent l'IA aussi souvent que
+  leurs voisines, mais s'appuient moins sur un catalogue d'outils approuvés. »
+  - Usage encadré (`AIUse`) : France 44,4 % ± 4,4 (n = 500), Europe 46,0 % ± 1,3 (n = 5 537) :
+    écart dans la marge, **non affirmé**.
+  - Catalogue de quelques outils approuvés (`AITry`) : France 25,5 % ± 3,9 (n = 490), Europe
+    33,4 % ± 1,3 (n = 5 447) : écart de 7,9 points, au-delà de la marge (≈ 4,1 points).
+  - Dans les entreprises de 1 000 salariés et plus (le cas de l'ESN) : 30,9 % ± 7,9 (n = 136)
+    contre 45,2 % ± 2,4 (n = 1 685).
+  - La conformité légale compte dans le choix d'un outil (`AIAdopt`) pour 17 % contre 24 %.
+- ✅ **Regroupement de `AIUse` en 4 niveaux** (`AIUSE_TO_LEVEL`) : pas d'IA · laissée au choix
+  de chacun · variable selon les équipes · encadrée (outils approuvés et consignes, usage
+  attendu, ou usage mesuré). Les trois dernières réponses de l'enquête décrivent toutes une
+  organisation qui pose un cadre explicite : séparées, elles feraient des parts de 8 à 25 %
+  sur 500 répondants français, trop fines pour être comparées. « Not sure » est exclu : il ne
+  dit rien du cadre de l'organisation.
+- ✅ **Indicateur « catalogue »** = réponse `AITry` « We use a few approved tools or models ».
+  « Not sure » reste au dénominateur pour que le chiffre soit exactement celui de la figure.
+  « Surtout un seul outil approuvé » n'est pas compté : c'est un autre choix (outil unique),
+  plus fréquent en France (23 % contre 20 %, dans la marge).
+- ✅ **Filtres de l'axe** (dans la page, clés `axe5_*`, remis à zéro par le bouton commun) :
+  - taille d'entreprise (`OrgSize` en 4 tranches : indépendant, < 100, 100-999, 1 000 +) :
+    « et dans une entreprise de notre taille ? ». Tranches choisies pour avoir plus de 100
+    répondants français dans chacune, sauf les indépendants (≈ 45), non dessinés ;
+  - rôle (`ICorPM` : contributeur individuel / manager, y compris mixte) : « les managers
+    voient-ils le même cadre ? » ;
+  - secteur (`Industry`) : « et dans le conseil et les services IT ? ».
+- ✅ **Onglets** : Le constat (figure AITry + niveaux d'encadrement) · Selon la taille de
+  l'entreprise (indicateur au choix, segments sous 100 répondants non dessinés) · Explorer
+  (6 questions, nombre de réponses, filtre « écarts nets seulement », table des écarts) ·
+  Données (indicateurs, niveaux, export CSV de la sélection).
+- ✅ **Titres** : message et titres-messages seulement sur la vue par défaut ; titres
+  descriptifs dès qu'un filtre commun ou d'axe est actif.
