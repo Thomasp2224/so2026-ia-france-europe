@@ -26,14 +26,31 @@
 | Axe | Question d'approfondissement | Question-clé | Écart repéré | Responsable | Branche |
 |---|---|---|---|---|---|
 | 1 | Qui adopte et se forme à l'IA ? | `LearnAI` | se former au travail et seul : 32 % FR / 41 % UE | Matthieu LEGRAND | `axe/1-adoption-formation` |
-| 2 | Pourquoi les Français évitent-ils l'IA ? | `AIAvoid` | « n'évite pas » 24 % / 40 % ; écologie 19 % / 9 % | | `axe/2-…` |
+| 2 | Pourquoi les répondants évitent-ils l'IA ? | `AIAvoid` | « n'évite pas » 24 % / 40 % ; écologie 19 % / 9 % | | `axe/2-reticences-confiance` |
 | 3 | Faut-il une offre souveraine (modèles français ou européens) ? | `LLMHaveWorkedWith` | Mistral AI 33 % / 13 % | Thomas | `axe/3-souverainete` |
 | 4 | Que délègue-t-on concrètement à l'IA ? | `KnowAgentDelegate` | aucune tâche déléguée 23 % / 17 % ; parmi les délégants, 5 tâches en médiane des deux côtés | Marwa | `axe/4-delegation` |
 | 5 | Comment les organisations encadrent-elles l'IA ? | `AITry` (+ `AIUse`) | « quelques outils approuvés » 26 % / 33 % ; 31 % / 45 % au-delà de 1 000 salariés | Antoine | `axe/5-gouvernance` |
 
 Écarts calculés par `notebooks/00_exploration_ia.ipynb`, tous au-delà de leur marge d'erreur.
 À noter : **pas d'écart net sur la confiance (`AITrust`) ni l'attitude (`AISentiment`)** : les
-Français ne font pas moins confiance à l'IA, ils l'évitent pour d'autres raisons.
+répondants de France ne font pas moins confiance à l'IA, ils l'évitent pour d'autres raisons.
+
+### Axe 2 · Réticences et confiance
+
+- **Question clé** : `AIAvoid`, choix déclarés par les répondants qui essaient d'éviter l'IA au
+  travail ou à l'école.
+- **Constat exploratoire 2026** : 24 % des répondants français déclarent ne pas éviter l'IA,
+  contre 40 % en Europe hors France. Les préoccupations environnementales sont citées par 19 %
+  des répondants français, contre 9 % en Europe hors France (écart de 9,6 points dans le
+  notebook d'exploration).
+- **Dénominateur** : répondants ayant renseigné `AIAvoid` dans chaque groupe ; les choix multiples
+  peuvent faire dépasser 100 % au total. Ces parts ne décrivent pas tous les développeurs.
+- **Exploration** : `AITrust`, `AISentiment`, `AIComplex`, `AIWorkNext` et `KnowledgeSourceAI`.
+  Le filtre `OrgSize` sert à comparer les résultats selon la taille de l'organisation ; il ne
+  modifie pas les données sous-jacentes.
+- **Piste pour l'ESN** : rendre transparents les choix de sécurité, d'hébergement et d'empreinte
+  environnementale des outils déployés. Les parts et écarts de l'application sont recalculés pour
+  la sélection active ; le titre-message n'est affiché que sur la vue par défaut.
 
 ## 1. Le message du tableau de bord
 
