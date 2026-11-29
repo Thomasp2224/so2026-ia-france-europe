@@ -1,15 +1,22 @@
-"""Axe 1 : Adoption et montée en compétence — responsable : Matthieu LEGRAND (branche axe/1-adoption-formation).
+"""Axe 1 : Adoption et montée en compétence.
 
-Analyse comparative France vs reste de l'Europe sur l'apprentissage et l'appropriation des outils
-d'IA chez les développeurs (Enquête Stack Overflow 2026).
-Règles du cours : calculs dans src/so_survey/, affichage ici, choix documentés dans DECISIONS.md.
+Responsable : Matthieu LEGRAND (branche axe/1-adoption-formation).
+Analyse comparative France vs reste de l'Europe sur l'apprentissage et l'appropriation
+des outils d'IA chez les développeurs (Enquête Stack Overflow 2026).
 """
 
-import pandas as pd
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-from charts import barh_compare
-from components import (
+# Permet l'import de components et charts en exécution directe comme en navigation
+_APP_DIR = Path(__file__).resolve().parents[1]
+if str(_APP_DIR) not in sys.path:
+    sys.path.insert(0, str(_APP_DIR))
+
+from charts import barh_compare  # noqa: E402
+from components import (  # noqa: E402
     common_selection,
     enough_in_groups,
     is_default_selection,
@@ -20,15 +27,15 @@ from components import (
     show_groups_population,
     widget_key,
 )
-from so_survey.analysis import compare_gaps, compare_shares
-from so_survey.config import MAIN_YEAR, MIN_RESPONDENTS, SAMPLE_DISCLAIMER
-from so_survey.population import (
+from so_survey.analysis import compare_gaps, compare_shares  # noqa: E402
+from so_survey.config import MAIN_YEAR, MIN_RESPONDENTS, SAMPLE_DISCLAIMER  # noqa: E402
+from so_survey.population import (  # noqa: E402
     EXPERIENCE_BRACKETS,
     add_experience_bracket,
     describe_groups,
     filter_population,
 )
-from so_survey.regions import EUROPE, FRANCE, REGION_COLUMN, REGIONS
+from so_survey.regions import EUROPE, FRANCE, REGION_COLUMN, REGIONS  # noqa: E402
 
 AXIS_ID = 1
 AXIS_TITLE = "Adoption et montée en compétence sur l'IA"
@@ -39,7 +46,7 @@ MESSAGE = (
 )
 KEY_QUESTION = "LearnAI"
 EXPLORE_QUESTIONS: dict[str, str] = {
-    "LearnAIHow": "Modalités d'apprentissage de l'IA (outils, collègues, doc, vidéos…)",
+    "LearnAIHow": "Modalités d'apprentissage (outils, collègues, doc, vidéos…)",
     "AIDaily": "Part de la journée de travail passée avec l'IA",
     "AISelect": "Outils et assistants d'IA utilisés au travail",
     "AITrust": "Confiance dans les réponses produites par l'IA",
@@ -64,7 +71,10 @@ with st.sidebar:
 
 # Application des filtres : communs + filtre d'axe
 base_selection = common_selection(survey_with_exp)
-if selected_exp_label != "Tous niveaux d'expérience" and "ExperienceBracket" in base_selection.columns:
+if (
+    selected_exp_label != "Tous niveaux d'expérience"
+    and "ExperienceBracket" in base_selection.columns
+):
     selection = filter_population(base_selection, {"ExperienceBracket": [selected_exp_label]})
     axis_filter_active = True
 else:
@@ -91,8 +101,9 @@ kpis_reliable = all(pop.n >= MIN_RESPONDENTS for pop in key_pops)
 
 # --- Ligne d'indicateurs (KPIs) -----------------------------------------------------------
 learn_pivot = key_table.pivot(index="option", columns="group", values="share")
-both_fr = float(learn_pivot.loc["Yes, both on my own and at work", FRANCE]) if "Yes, both on my own and at work" in learn_pivot.index else 0.0
-both_eu = float(learn_pivot.loc["Yes, both on my own and at work", EUROPE]) if "Yes, both on my own and at work" in learn_pivot.index else 0.0
+both_opt = "Yes, both on my own and at work"
+both_fr = float(learn_pivot.loc[both_opt, FRANCE]) if both_opt in learn_pivot.index else 0.0
+both_eu = float(learn_pivot.loc[both_opt, EUROPE]) if both_opt in learn_pivot.index else 0.0
 no_fr = float(learn_pivot.loc["No", FRANCE]) if "No" in learn_pivot.index else 0.0
 no_eu = float(learn_pivot.loc["No", EUROPE]) if "No" in learn_pivot.index else 0.0
 
@@ -102,38 +113,52 @@ c1.metric(
     f"{both_fr:.0%}" if kpis_reliable else "–",
     delta=f"{(both_fr - both_eu) * 100:+.1f} pts vs Europe" if kpis_reliable else None,
     delta_color="normal",
-    help="Part des répondants déclarant s'être formés à la fois de leur côté et au travail (LearnAI).",
+    help="Part des répondants formés à la fois de leur côté et au travail (LearnAI).",
 )
 c2.metric(
     "Aucune formation IA (FR)",
     f"{no_fr:.0%}" if kpis_reliable else "–",
     delta=f"{(no_fr - no_eu) * 100:+.1f} pts vs Europe" if kpis_reliable else None,
     delta_color="inverse",
-    help="Part des répondants n'ayant suivi aucun apprentissage de l'IA dans l'année (LearnAI).",
+    help="Part des répondants n'ayant suivi aucun apprentissage IA dans l'année (LearnAI).",
 )
 
-# KPIs complémentaires sur LearnAIHow si possible
+# KPIs complémentaires sur LearnAIHow si présent
+codegen_opt = "AI CodeGen tools or AI-enabled apps"
+colleague_opt = "Colleague or on-the-job training"
 if "LearnAIHow" in selection.columns:
     how_table = compare_shares(selection, "LearnAIHow", REGION_COLUMN, REGIONS)
     how_pivot = how_table.pivot(index="option", columns="group", values="share")
-    codegen_fr = float(how_pivot.loc["AI CodeGen tools or AI-enabled apps", FRANCE]) if "AI CodeGen tools or AI-enabled apps" in how_pivot.index else 0.0
-    codegen_eu = float(how_pivot.loc["AI CodeGen tools or AI-enabled apps", EUROPE]) if "AI CodeGen tools or AI-enabled apps" in how_pivot.index else 0.0
-    colleagues_fr = float(how_pivot.loc["Colleague or on-the-job training", FRANCE]) if "Colleague or on-the-job training" in how_pivot.index else 0.0
-    colleagues_eu = float(how_pivot.loc["Colleague or on-the-job training", EUROPE]) if "Colleague or on-the-job training" in how_pivot.index else 0.0
+    codegen_fr = (
+        float(how_pivot.loc[codegen_opt, FRANCE]) if codegen_opt in how_pivot.index else 0.0
+    )
+    codegen_eu = (
+        float(how_pivot.loc[codegen_opt, EUROPE]) if codegen_opt in how_pivot.index else 0.0
+    )
+    col_fr = (
+        float(how_pivot.loc[colleague_opt, FRANCE]) if colleague_opt in how_pivot.index else 0.0
+    )
+    col_eu = (
+        float(how_pivot.loc[colleague_opt, EUROPE]) if colleague_opt in how_pivot.index else 0.0
+    )
 else:
-    codegen_fr = codegen_eu = colleagues_fr = colleagues_eu = 0.0
+    codegen_fr = codegen_eu = col_fr = col_eu = 0.0
 
 c3.metric(
     "Pratique sur outils CodeGen (FR)",
     f"{codegen_fr:.0%}" if kpis_reliable and codegen_fr > 0 else "–",
-    delta=f"{(codegen_fr - codegen_eu) * 100:+.1f} pts vs Europe" if kpis_reliable and codegen_fr > 0 else None,
+    delta=f"{(codegen_fr - codegen_eu) * 100:+.1f} pts vs Europe"
+    if kpis_reliable and codegen_fr > 0
+    else None,
     delta_color="normal",
-    help="Part des apprenants qui montent en compétence directement sur les assistants de code (LearnAIHow).",
+    help="Part des apprenants montant en compétence sur assistants de code (LearnAIHow).",
 )
 c4.metric(
     "Apprentissage entre pairs (FR)",
-    f"{colleagues_fr:.0%}" if kpis_reliable and colleagues_fr > 0 else "–",
-    delta=f"{(colleagues_fr - colleagues_eu) * 100:+.1f} pts vs Europe" if kpis_reliable and colleagues_fr > 0 else None,
+    f"{col_fr:.0%}" if kpis_reliable and col_fr > 0 else "–",
+    delta=f"{(col_fr - col_eu) * 100:+.1f} pts vs Europe"
+    if kpis_reliable and col_fr > 0
+    else None,
     delta_color="normal",
     help="Part des apprenants formés par leurs collègues ou sur le tas (LearnAIHow).",
 )
@@ -159,10 +184,11 @@ with finding:
             st.markdown(
                 """
                 **1. Un décrochage marqué sur le double apprentissage**
-                * Seuls **32 %** des développeurs français cumulent formation personnelle et formation
-                  au travail, contre **41 %** en Europe (**-9,1 points**, écart statistiquement net).
-                * Près de **30 %** des répondants français n'ont suivi **aucune formation à l'IA** cette année
-                  (contre 24 % en Europe). Chez les salariés en entreprise, ce chiffre atteint **26,5 %**.
+                * Seuls **32 %** des développeurs français cumulent formation personnelle
+                  et formation au travail, contre **41 %** en Europe (**-9,1 points**, net).
+                * Près de **30 %** des répondants français n'ont suivi **aucune formation IA**
+                  cette année (contre 24 % en Europe). Chez les salariés, ce chiffre atteint
+                  **26,5 %**.
                 """
             )
         with col_right:
@@ -171,7 +197,8 @@ with finding:
                 **2. Un déficit d'apprentissage par la pratique outillée**
                 * Les développeurs français apprennent nettement moins en manipulant directement
                   des assistants de code IA (**43 %** vs **51 %** en Europe, **-7,6 points**).
-                * En contrepartie, ils privilégient l'apprentissage informel entre collègues (**43 %** vs **38 %**).
+                * En contrepartie, ils privilégient l'apprentissage informel entre collègues
+                  (**43 %** vs **38 %**).
                 * **Recommandation ESN** : Équiper les équipes d'outils agréés et allouer des heures
                   dédiées au travail pour stimuler la pratique et formaliser l'entraide entre pairs.
                 """
@@ -196,9 +223,13 @@ with explore:
         gaps_df = compare_gaps(explored, REGIONS)
         gaps_display = gaps_df.copy()
         gaps_display["share_France"] = gaps_display["share_France"].apply(lambda v: f"{v:.1%}")
-        gaps_display["share_Europe hors France"] = gaps_display["share_Europe hors France"].apply(lambda v: f"{v:.1%}")
+        gaps_display["share_Europe hors France"] = (
+            gaps_display["share_Europe hors France"].apply(lambda v: f"{v:.1%}")
+        )
         gaps_display["gap"] = gaps_display["gap"].apply(lambda v: f"{v * 100:+.1f} pts")
-        gaps_display["gap_margin"] = gaps_display["gap_margin"].apply(lambda v: f"±{v * 100:.1f} pts")
+        gaps_display["gap_margin"] = gaps_display["gap_margin"].apply(
+            lambda v: f"±{v * 100:.1f} pts"
+        )
         gaps_display["clear_gap"] = gaps_display["clear_gap"].apply(
             lambda v: "✅ Écart net (> marge)" if v else "🟡 Dans la marge d'erreur"
         )
@@ -212,14 +243,24 @@ with explore:
                 "clear_gap": "Robustesse statistique",
             }
         )
-        st.dataframe(gaps_display, hide_index=True, use_container_width=True)
+        st.dataframe(gaps_display, hide_index=True)
 
 with data:
     st.subheader("Données brutes de la question-clé (LearnAI)")
     st.caption("Table issue de `so_survey.analysis.compare_shares` avec marges d'erreur à 95 %.")
     display_table = key_table.copy()
     display_table["share_pct"] = (display_table["share"] * 100).round(1).astype(str) + " %"
-    display_table["margin_pct"] = "±" + (display_table["margin"] * 100).round(1).astype(str) + " pts"
+    display_table["margin_pct"] = (
+        "±" + (display_table["margin"] * 100).round(1).astype(str) + " pts"
+    )
+    col_order = [
+        "Option",
+        "Groupe",
+        "Répondants (n)",
+        "Total répondants au groupe",
+        "Part",
+        "Marge d'erreur",
+    ]
     st.dataframe(
         display_table.rename(
             columns={
@@ -230,9 +271,8 @@ with data:
                 "n_answered": "Total répondants au groupe",
                 "margin_pct": "Marge d'erreur",
             }
-        )[["Option", "Groupe", "Répondants (n)", "Total répondants au groupe", "Part", "Marge d'erreur"]],
+        )[col_order],
         hide_index=True,
-        use_container_width=True,
     )
 
     csv_data = key_table.to_csv(index=False).encode("utf-8")
@@ -248,9 +288,9 @@ with data:
         r"""
         ---
         **Note méthodologique** :
-        * Les parts $p$ sont calculées exclusivement sur les répondants ayant répondu à la question concernée.
-        * La demi-largeur de l'intervalle de confiance à 95 % est calculée selon la formule robuste $2 \sqrt{p(1-p)/n}$.
-        * Un écart entre la France et l'Europe est qualifié de **net** lorsque $|p_{\text{FR}} - p_{\text{UE}}| > \sqrt{m_{\text{FR}}^2 + m_{\text{UE}}^2}$.
-        * Règle de protection d'échantillon : un seuil de **100 répondants minimum** par groupe est appliqué.
+        * Les parts $p$ sont calculées sur les répondants ayant répondu à la question.
+        * La demi-largeur de l'intervalle à 95 % est calculée selon $2 \sqrt{p(1-p)/n}$.
+        * Un écart est **net** lorsque $|p_{\text{FR}} - p_{\text{UE}}| > \sqrt{m_1^2 + m_2^2}$.
+        * Règle de protection d'échantillon : seuil minimal de **100 répondants**.
         """
     )
