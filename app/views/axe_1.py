@@ -5,18 +5,11 @@ Analyse comparative France vs reste de l'Europe sur l'apprentissage et l'appropr
 des outils d'IA chez les développeurs (Enquête Stack Overflow 2026).
 """
 
-import sys
-from pathlib import Path
-
+import pandas as pd
 import streamlit as st
 
-# Permet l'import de components et charts en exécution directe comme en navigation
-_APP_DIR = Path(__file__).resolve().parents[1]
-if str(_APP_DIR) not in sys.path:
-    sys.path.insert(0, str(_APP_DIR))
-
-from charts import barh_compare  # noqa: E402
-from components import (  # noqa: E402
+from charts import barh_compare
+from components import (
     common_selection,
     enough_in_groups,
     is_default_selection,
@@ -27,15 +20,15 @@ from components import (  # noqa: E402
     show_groups_population,
     widget_key,
 )
-from so_survey.analysis import compare_gaps, compare_shares  # noqa: E402
-from so_survey.config import MAIN_YEAR, MIN_RESPONDENTS, SAMPLE_DISCLAIMER  # noqa: E402
-from so_survey.population import (  # noqa: E402
+from so_survey.analysis import compare_gaps, compare_shares
+from so_survey.config import MAIN_YEAR, MIN_RESPONDENTS, SAMPLE_DISCLAIMER
+from so_survey.population import (
     EXPERIENCE_BRACKETS,
     add_experience_bracket,
     describe_groups,
     filter_population,
 )
-from so_survey.regions import EUROPE, FRANCE, REGION_COLUMN, REGIONS  # noqa: E402
+from so_survey.regions import EUROPE, FRANCE, REGION_COLUMN, REGIONS
 
 AXIS_ID = 1
 AXIS_TITLE = "Adoption et montée en compétence sur l'IA"
@@ -53,6 +46,13 @@ EXPLORE_QUESTIONS: dict[str, str] = {
     "AISentiment": "Attitude générale envers les outils et agents d'IA",
 }
 TOP_N = 12
+
+
+def get_share(table: pd.DataFrame, option: str, group: str) -> float:
+    """Extrait la part d'une option pour un groupe (0.0 si absente)."""
+    match = table.loc[(table["option"] == option) & (table["group"] == group), "share"]
+    return float(match.iloc[0]) if not match.empty else 0.0
+
 
 survey = require_data(MAIN_YEAR)
 survey_with_exp = add_experience_bracket(survey)
@@ -100,12 +100,11 @@ key_table = compare_shares(selection, KEY_QUESTION, REGION_COLUMN, REGIONS)
 kpis_reliable = all(pop.n >= MIN_RESPONDENTS for pop in key_pops)
 
 # --- Ligne d'indicateurs (KPIs) -----------------------------------------------------------
-learn_pivot = key_table.pivot(index="option", columns="group", values="share")
 both_opt = "Yes, both on my own and at work"
-both_fr = float(learn_pivot.loc[both_opt, FRANCE]) if both_opt in learn_pivot.index else 0.0
-both_eu = float(learn_pivot.loc[both_opt, EUROPE]) if both_opt in learn_pivot.index else 0.0
-no_fr = float(learn_pivot.loc["No", FRANCE]) if "No" in learn_pivot.index else 0.0
-no_eu = float(learn_pivot.loc["No", EUROPE]) if "No" in learn_pivot.index else 0.0
+both_fr = get_share(key_table, both_opt, FRANCE)
+both_eu = get_share(key_table, both_opt, EUROPE)
+no_fr = get_share(key_table, "No", FRANCE)
+no_eu = get_share(key_table, "No", EUROPE)
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric(
@@ -128,19 +127,10 @@ codegen_opt = "AI CodeGen tools or AI-enabled apps"
 colleague_opt = "Colleague or on-the-job training"
 if "LearnAIHow" in selection.columns:
     how_table = compare_shares(selection, "LearnAIHow", REGION_COLUMN, REGIONS)
-    how_pivot = how_table.pivot(index="option", columns="group", values="share")
-    codegen_fr = (
-        float(how_pivot.loc[codegen_opt, FRANCE]) if codegen_opt in how_pivot.index else 0.0
-    )
-    codegen_eu = (
-        float(how_pivot.loc[codegen_opt, EUROPE]) if codegen_opt in how_pivot.index else 0.0
-    )
-    col_fr = (
-        float(how_pivot.loc[colleague_opt, FRANCE]) if colleague_opt in how_pivot.index else 0.0
-    )
-    col_eu = (
-        float(how_pivot.loc[colleague_opt, EUROPE]) if colleague_opt in how_pivot.index else 0.0
-    )
+    codegen_fr = get_share(how_table, codegen_opt, FRANCE)
+    codegen_eu = get_share(how_table, codegen_opt, EUROPE)
+    col_fr = get_share(how_table, colleague_opt, FRANCE)
+    col_eu = get_share(how_table, colleague_opt, EUROPE)
 else:
     codegen_fr = codegen_eu = col_fr = col_eu = 0.0
 
@@ -221,59 +211,12 @@ with explore:
         # Tableau des écarts statistiquement nets
         st.subheader("Écarts mesurés et significativité (seuil 95 %)")
         gaps_df = compare_gaps(explored, REGIONS)
-        gaps_display = gaps_df.copy()
-        gaps_display["share_France"] = gaps_display["share_France"].apply(lambda v: f"{v:.1%}")
-        gaps_display["share_Europe hors France"] = (
-            gaps_display["share_Europe hors France"].apply(lambda v: f"{v:.1%}")
-        )
-        gaps_display["gap"] = gaps_display["gap"].apply(lambda v: f"{v * 100:+.1f} pts")
-        gaps_display["gap_margin"] = gaps_display["gap_margin"].apply(
-            lambda v: f"±{v * 100:.1f} pts"
-        )
-        gaps_display["clear_gap"] = gaps_display["clear_gap"].apply(
-            lambda v: "✅ Écart net (> marge)" if v else "🟡 Dans la marge d'erreur"
-        )
-        gaps_display = gaps_display.rename(
-            columns={
-                "option": "Modalité / Réponse",
-                "share_France": "Part France",
-                "share_Europe hors France": "Part Europe",
-                "gap": "Écart (FR − UE)",
-                "gap_margin": "Marge de l'écart (95 %)",
-                "clear_gap": "Robustesse statistique",
-            }
-        )
-        st.dataframe(gaps_display, hide_index=True)
+        st.dataframe(gaps_df, hide_index=True)
 
 with data:
     st.subheader("Données brutes de la question-clé (LearnAI)")
     st.caption("Table issue de `so_survey.analysis.compare_shares` avec marges d'erreur à 95 %.")
-    display_table = key_table.copy()
-    display_table["share_pct"] = (display_table["share"] * 100).round(1).astype(str) + " %"
-    display_table["margin_pct"] = (
-        "±" + (display_table["margin"] * 100).round(1).astype(str) + " pts"
-    )
-    col_order = [
-        "Option",
-        "Groupe",
-        "Répondants (n)",
-        "Total répondants au groupe",
-        "Part",
-        "Marge d'erreur",
-    ]
-    st.dataframe(
-        display_table.rename(
-            columns={
-                "option": "Option",
-                "group": "Groupe",
-                "n": "Répondants (n)",
-                "share_pct": "Part",
-                "n_answered": "Total répondants au groupe",
-                "margin_pct": "Marge d'erreur",
-            }
-        )[col_order],
-        hide_index=True,
-    )
+    st.dataframe(key_table, hide_index=True)
 
     csv_data = key_table.to_csv(index=False).encode("utf-8")
     st.download_button(
