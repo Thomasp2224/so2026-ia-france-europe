@@ -95,6 +95,11 @@ SEGMENT_MESSAGES: dict[str, str] = {
 survey = require_data(MAIN_YEAR)
 prepared = add_governance_columns(common_selection(survey))
 
+# Le titre dépend des filtres, dessinés juste en dessous : on réserve sa place (st.empty) et on
+# le remplit une fois les filtres lus, pour que le lecteur voie le titre en premier.
+title_slot = st.empty()
+caption_slot = st.empty()
+
 with st.expander("Filtres de l'axe 5", expanded=True, icon=":material/filter_alt:"):
     f1, f2, f3 = st.columns(3)
     sizes = f1.multiselect(
@@ -176,10 +181,12 @@ def barh_by_segment(table: pd.DataFrame, title: str, highlight: str | None = Non
             error_kw={"elinewidth": 1, "capsize": 2, "ecolor": "#333333"},
             label=group,
         )
-        for yi, share, n, enough in zip(y, rows["share"], rows["n"], ok, strict=True):
+        for yi, share, margin, n, enough in zip(
+            y, rows["share"], rows["margin"], rows["n"], ok, strict=True
+        ):
             text = f"{share:.0%}" if enough else f"n = {int(n)} < {MIN_RESPONDENTS}"
             ax.text(
-                (share if enough else 0) + 0.01,
+                (share + margin if enough else 0) + 0.012,
                 yi + offset,
                 text,
                 va="center",
@@ -191,6 +198,7 @@ def barh_by_segment(table: pd.DataFrame, title: str, highlight: str | None = Non
     if highlight in segments:
         ax.get_yticklabels()[segments.index(highlight)].set_fontweight("bold")
     ax.set_xlim(0, 1)
+    ax.set_ylim(-0.6, len(segments) - 0.4)  # marge pour les libellés des barres extrêmes
     ax.xaxis.set_major_formatter(PercentFormatter(xmax=1, decimals=0))
     ax.set_title(title, loc="left", fontsize=13, fontweight="bold")
     ax.spines[["top", "right"]].set_visible(False)
@@ -200,8 +208,8 @@ def barh_by_segment(table: pd.DataFrame, title: str, highlight: str | None = Non
 
 
 # --- En-tête et indicateurs -------------------------------------------------------------------
-st.title(MESSAGE if default_view else f"Axe {AXIS_ID} · {AXIS_TITLE}")
-st.caption(
+title_slot.title(MESSAGE if default_view else f"Axe {AXIS_ID} · {AXIS_TITLE}")
+caption_slot.caption(
     f"Axe {AXIS_ID} · {AXIS_TITLE} · enquête Stack Overflow {MAIN_YEAR} · France et reste de "
     f"l'Europe · {who_label()}. {SAMPLE_DISCLAIMER}"
 )
@@ -227,9 +235,15 @@ m1.metric(
     "Catalogue d'outils approuvés · France",
     metric_value(catalogue, FRANCE),
     metric_delta(catalogue),
+    delta_color="off",
 )
 m2.metric("Catalogue d'outils approuvés · Europe", metric_value(catalogue, EUROPE))
-m3.metric("Usage encadré · France", metric_value(framed, FRANCE), metric_delta(framed))
+m3.metric(
+    "Usage encadré · France",
+    metric_value(framed, FRANCE),
+    metric_delta(framed),
+    delta_color="off",
+)
 m4.metric("Usage encadré · Europe", metric_value(framed, EUROPE))
 
 finding, by_size, explore, data = st.tabs(
