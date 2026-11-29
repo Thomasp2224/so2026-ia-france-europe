@@ -19,7 +19,7 @@ TITLES: dict[int, str] = {
     1: "1 · Adoption et compétences",
     2: "2 · Réticences et confiance",
     3: "3 · Outils et souveraineté",
-    4: "4 · Impact sur le travail",
+    4: "4 · Tâches déléguées",
     5: "5 · Organisation et gouvernance",
 }
 dashboard = st.Page(
