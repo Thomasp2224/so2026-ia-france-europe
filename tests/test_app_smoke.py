@@ -103,3 +103,33 @@ def test_dashboard_kpis_hidden_below_minimum(patch_data: Callable[[int], None]) 
     at = run(APP_DIR / "views" / "dashboard.py")
     assert not at.exception, at.exception
     assert all(m.value == "–" for m in at.metric), "indicateur affiché sous l'effectif minimal"
+
+
+def test_axe2_displays_avoidance_and_environment_shares(
+    patch_data: Callable[[int], None], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import components
+
+    patch_data(250)
+    survey = components.get_survey(2026).copy()
+    france = survey["Country"].eq("France")
+    europe = survey["Country"].ne("France")
+    survey.loc[france, "AIAvoid"] = (
+        ["I do not avoid using AI at work or school"] * 60
+        + ["Environmental concerns"] * 47
+        + ["Other reasons"] * 143
+    )
+    survey.loc[europe, "AIAvoid"] = (
+        ["I do not avoid using AI at work or school"] * 160
+        + ["Environmental concerns"] * 36
+        + ["Other reasons"] * 204
+    )
+    monkeypatch.setattr(components, "get_survey", lambda year: survey)
+
+    at = run(APP_DIR / "views" / "axe_2.py")
+
+    assert not at.exception, at.exception
+    metrics = {metric.label: metric.value for metric in at.metric}
+    assert metrics["N'évitent pas l'IA · France"] == "24%"
+    assert metrics["Motif environnemental · France"] == "19%"
+    assert any("Population" in caption.value for caption in at.caption)

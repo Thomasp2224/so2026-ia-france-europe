@@ -49,6 +49,7 @@ flowchart LR
 | Effectif minimal | `src/so_survey/config.py`, `app/components.py` | `MIN_RESPONDENTS`, `enough_respondents`, `enough_in_groups` |
 | Comparaison France / Europe | `src/so_survey/analysis.py` | `compare_shares`, `margin_95`, `compare_gaps` (criblage du notebook) |
 | Figure-clé et exploration | `app/charts.py`, `app/components.py` | `barh_compare`, `show_figure`, `show_compare_chart` |
+| Axe 2 · réticences et confiance | `app/views/axe_2.py`, `src/so_survey/analysis.py`, `src/so_survey/population.py` | `compare_shares`, `compare_gaps`, `describe_groups`, `filter_population` |
 | Axe 3 : souveraineté | `src/so_survey/sovereignty.py`, `app/views/axe_3.py` | `vendor_funnel`, `origin_shares`, `add_org_size_group`, `selects` |
 | Comparaison 2025 (option) | `src/so_survey/harmonisation.py` | `HarmonisationRule`, `harmonise` |
 | Tableau de bord principal | `app/views/dashboard.py` | — |
@@ -64,6 +65,7 @@ flowchart LR
 | `st.session_state["filters_version"]` | compteur de réinitialisation | session du navigateur | nouvelles clés = widgets remis à leur valeur par défaut |
 | `st.session_state["employment_<v>"]` | statuts professionnels sélectionnés | session du navigateur | filtre commun, dessiné dans le point d'entrée : conservé d'une page à l'autre |
 | `st.session_state["axe1_experience_<v>"]` | tranche d'expérience professionnelle sélectionnée | session du navigateur | filtre d'axe spécifique à l'Axe 1 |
+| `st.session_state["axe2_org_size_<v>"]` | taille d'organisation sélectionnée | session du navigateur | filtre de l'Axe 2, réinitialisé par le bouton commun |
 | `st.session_state["dashboard_question_<v>"]` | question explorée du tableau de bord | session du navigateur | onglet Explorer |
 | `st.session_state["axe3_size_<v>"]` | taille d'organisation (axe 3) | session du navigateur | filtre propre à l'axe 3 |
 | `st.session_state["axe<n>_question_<v>"]` | question explorée d'un axe | session du navigateur | clés préfixées par axe : pas de collision entre pages |
@@ -74,6 +76,24 @@ flowchart LR
 | `st.session_state["axe5_indicator_<v>"]`, `["axe5_topn_<v>"]`, `["axe5_clear_<v>"]` | indicateur par taille, nombre de réponses, écarts nets | session du navigateur | onglets « Selon la taille » et « Explorer » de l'axe 5 |
 
 > Ajouter ici toute nouvelle clé de session ou fonction mise en cache.
+
+### Axe 2 : circulation des données
+
+```mermaid
+flowchart LR
+    S[components.get_survey<br/>cache] --> C[common_selection<br/>Statut]
+    C --> O[population.filter_population<br/>OrgSize facultatif]
+    O --> A[analysis.compare_shares<br/>AIAvoid]
+    O --> P[population.describe_groups<br/>AIAvoid]
+    P --> G{chaque groupe ≥ 100 ?}
+    G -->|oui| F[charts.barh_compare<br/>options d'évitement]
+    P --> L[components.show_groups_population<br/>effectifs par groupe]
+    O --> E[compare_shares + compare_gaps<br/>question sélectionnée]
+```
+
+Le calcul des parts est délégué à la logique partagée : le dénominateur est le nombre de
+répondants ayant renseigné la question. La page affiche les effectifs par groupe, protège les
+comparaisons sous le seuil minimal et permet de télécharger la table `AIAvoid` en CSV.
 
 ### Axe 5 : circulation des données
 
