@@ -27,7 +27,7 @@
 |---|---|---|---|---|---|
 | 1 | Qui adopte et se forme à l'IA ? | `LearnAI` | se former au travail et seul : 32 % FR / 41 % UE | | `axe/1-…` |
 | 2 | Pourquoi les Français évitent-ils l'IA ? | `AIAvoid` | « n'évite pas » 24 % / 40 % ; écologie 19 % / 9 % | | `axe/2-…` |
-| 3 | Quels outils, et quelle souveraineté ? | `LLMHaveWorkedWith` | Mistral AI 33 % / 13 % | | `axe/3-…` |
+| 3 | Faut-il une offre souveraine (modèles français ou européens) ? | `LLMHaveWorkedWith` | Mistral AI 33 % / 13 % | Thomas | `axe/3-souverainete` |
 | 4 | Que délègue-t-on concrètement à l'IA ? | `KnowAgentDelegate` | écrire du code 66 % / 73 % | | `axe/4-…` |
 | 5 | Comment les organisations encadrent-elles l'IA ? | `AIUse` | outils approuvés (`AITry`) 26 % / 33 % | | `axe/5-…` |
 
@@ -101,6 +101,45 @@ dans la clé de chaque widget (`components.widget_key`).
 | Données en Parquet | conversion une fois dans `get_data.py` | 122 Mo de CSV : lecture beaucoup plus rapide |
 | Comparaison avec marges d'erreur | `compare_shares`, `barh_compare` | le lecteur voit si un écart dépasse le bruit |
 | Titre adapté à la sélection | voir section 5 | le titre ne ment jamais |
+
+## Axe 3 · Outils et souveraineté (Thomas)
+
+**Question de l'ESN** : faut-il déployer une offre souveraine, avec des modèles français ou
+européens ? Logique : `src/so_survey/sovereignty.py` ; page : `app/views/axe_3.py`.
+
+**Affirmation** (vue par défaut seulement) : « Les développeurs français plébiscitent Mistral AI,
+mais en complément des modèles américains, pas à leur place. »
+
+| Indicateur (Mistral AI) | Dénominateur | France | Europe hors France |
+|---|---|---|---|
+| Portée : l'ont utilisé au travail | répondants à `LLMHaveWorkedWith` | 32,7 % ± 4,6 (n = 419) | 12,5 % ± 0,9 (n = 4 935) |
+| Fidélité : veulent continuer | utilisateurs ayant répondu à `LLMAdmired` | 67,6 % ± 9,0 (n = 108) | 66,9 % ± 4,5 (n = 444) |
+| Complémentarité : utilisent aussi un fournisseur américain | utilisateurs de Mistral AI | 97,1 % ± 2,9 (n = 137) | 95,9 % ± 1,6 (n = 617) |
+| Demande latente : non-utilisateurs voulant l'adopter | non-utilisateurs ayant répondu à `LLMWantToWorkWith` | 28,3 % ± 6,6 (n = 184) | 10,9 % ± 1,2 (n = 2 858) |
+
+**Pourquoi ces quatre indicateurs** : la portée seule (33 %) ne dit pas si l'ESN doit *remplacer*
+ou *compléter* son offre. La fidélité égale à l'Europe montre que l'écart ne vient pas d'une
+meilleure satisfaction, mais d'une plus grande diffusion ; la demande latente montre qu'il reste
+de la place ; la complémentarité tranche : presque personne n'utilise Mistral seul.
+**Conclusion pour l'ESN** : une offre multi-modèles incluant Mistral AI, différenciante en France.
+
+**Choix et limites**
+
+- *Fidélité* = définition « admired » de Stack Overflow : utilisé et souhaité à nouveau. On ne
+  la calcule que parmi les utilisateurs qui ont répondu à la question `LLMAdmired`.
+- *Fournisseur américain* = OpenAI, Anthropic, Google AI, Microsoft, Meta AI, xAI, Snowflake,
+  Databricks, Voyage AI (pays du siège). Liste dans `VENDOR_ORIGIN` ; les fournisseurs dont
+  l'origine est incertaine (Cascade, Guide Labs, Luel, Reka, Cohere…) restent non classés.
+- *Open source* : l'enquête porte sur des **fournisseurs**, pas des modèles. Impossible de
+  distinguer un modèle à poids ouverts d'une API fermée du même fournisseur : l'axe parle donc
+  de souveraineté (origine), pas d'ouverture des modèles. L'onglet Explorer montre l'origine.
+- *Filtre de l'axe* : taille de l'organisation, regroupée en trois classes (indépendant ou moins
+  de 20, 20 à 999, 1 000 et plus) pour garder ~100 répondants français par classe. Il répond à
+  « est-ce pareil chez nos clients grands comptes ? ». La classe « indépendant ou moins de 20 »
+  (87 répondants français) déclenche le garde-fou : l'application le dit au lieu de dessiner.
+- *Écarts nets seulement dans les titres* : « seul grand fournisseur nettement plus utilisé en
+  France » est vrai pour Mistral AI (+20 points, marge ±4,7) ; Anthropic (+2,8) reste dans la
+  marge et n'est pas affirmé. Google AI (−12) et Microsoft (−9) sont nettement moins utilisés.
 
 ## 7. Harmonisation 2025 → 2026
 

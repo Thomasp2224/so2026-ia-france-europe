@@ -26,6 +26,10 @@ QUESTIONS = [
 ]  # fmt: skip
 
 
+LLM_QUESTIONS = ["LLMHaveWorkedWith", "LLMWantToWorkWith", "LLMAdmired", "LLMUsedInAgents"]
+VENDORS = ["Mistral AI;OpenAI", "Mistral AI", "OpenAI;Anthropic", "DeepSeek"]
+
+
 def make_survey(n_france: int, seed: int = 42) -> Callable[[int], pd.DataFrame]:
     """Fabrique un faux chargeur : `n_france` répondants en France, 400 ailleurs en Europe,
     100 hors Europe (exclus par la population de l'application)."""
@@ -42,7 +46,10 @@ def make_survey(n_france: int, seed: int = 42) -> Callable[[int], pd.DataFrame]:
             "ResponseId": range(1, n + 1),
             "Country": countries,
             "Employment": rng.choice(["Employed", "Student", "Independent contractor"], n),
+            "OrgSize": rng.choice(["20 to 99 employees", "10,000 or more employees"], n),
             **{q: rng.choice(answers, n) for q in QUESTIONS},
+            # Colonnes de l'axe 3 : de vrais noms de fournisseurs, pour exercer la logique.
+            **{q: rng.choice(VENDORS, n) for q in LLM_QUESTIONS},
         }
     )
     return lambda year: df

@@ -48,6 +48,7 @@ flowchart LR
 | Effectif minimal | `src/so_survey/config.py`, `app/components.py` | `MIN_RESPONDENTS`, `enough_respondents`, `enough_in_groups` |
 | Comparaison France / Europe | `src/so_survey/analysis.py` | `compare_shares`, `margin_95`, `compare_gaps` (criblage du notebook) |
 | Figure-clé et exploration | `app/charts.py`, `app/components.py` | `barh_compare`, `show_figure`, `show_compare_chart` |
+| Axe 3 : souveraineté | `src/so_survey/sovereignty.py`, `app/views/axe_3.py` | `vendor_funnel`, `origin_shares`, `add_org_size_group`, `selects` |
 | Comparaison 2025 (option) | `src/so_survey/harmonisation.py` | `HarmonisationRule`, `harmonise` |
 | Tableau de bord principal | `app/views/dashboard.py` | — |
 | Axes 1 à 5 | `app/views/axe_<n>.py` | — |
@@ -60,6 +61,7 @@ flowchart LR
 | `st.session_state["filters_version"]` | compteur de réinitialisation | session du navigateur | nouvelles clés = widgets remis à leur valeur par défaut |
 | `st.session_state["employment_<v>"]` | statuts professionnels sélectionnés | session du navigateur | filtre commun, dessiné dans le point d'entrée : conservé d'une page à l'autre |
 | `st.session_state["dashboard_question_<v>"]` | question explorée du tableau de bord | session du navigateur | onglet Explorer |
+| `st.session_state["axe3_size_<v>"]` | taille d'organisation (axe 3) | session du navigateur | filtre propre à l'axe 3 |
 | `st.session_state["axe<n>_question_<v>"]` | question explorée d'un axe | session du navigateur | clés préfixées par axe : pas de collision entre pages |
 
 > Ajouter ici toute nouvelle clé de session ou fonction mise en cache.
