@@ -12,7 +12,7 @@ l'interface.
 | Couche | Fichiers | Importe Streamlit ? | Rôle |
 |---|---|---|---|
 | Ingestion | `get_data.py`, `src/so_survey/loading.py` | non | télécharger, contrôler, convertir en Parquet, charger |
-| Analyse | `src/so_survey/` : `regions.py`, `population.py`, `analysis.py`, `harmonisation.py`, `config.py`, `delegation.py` (axe 4) | non | définir France / Europe, filtrer, compter, comparer des parts avec leur marge, harmoniser 2025 → 2026 |
+| Analyse | `src/so_survey/` : `regions.py`, `population.py`, `analysis.py`, `harmonisation.py`, `config.py`, `delegation.py` (axe 4), `governance.py` (axe 5) | non | définir France / Europe, filtrer, compter, comparer des parts avec leur marge, harmoniser 2025 → 2026 |
 | Interface | `app/streamlit_app.py`, `app/components.py`, `app/charts.py`, `app/views/` | oui | cache, filtres, garde-fous, mise en page, figures |
 
 Les fonctions de `src/so_survey/` sont pures (DataFrame → DataFrame), vérifiables dans un
@@ -53,7 +53,8 @@ flowchart LR
 | Comparaison 2025 (option) | `src/so_survey/harmonisation.py` | `HarmonisationRule`, `harmonise` |
 | Tableau de bord principal | `app/views/dashboard.py` | — |
 | Axe 4 · délégation : non-délégants, tâches par délégant, étapes du travail | `src/so_survey/delegation.py`, `app/views/axe_4.py` | `add_delegation_columns`, `delegators`, `none_share`, `median_tasks`, `stage_shares`, `translate_tasks`, `role_group`, `exp_group` ; dans la page : `population_for`, `show_population`, `who_label` |
-| Axes 1 à 5 | `app/views/axe_<n>.py` | — |
+| Axes 1 à 4 | `app/views/axe_<n>.py` | — |
+| Axe 5 · gouvernance : niveaux d'encadrement, catalogue d'outils, taille d'entreprise | `src/so_survey/governance.py`, `app/views/axe_5.py` | `add_governance_columns`, `flag_share`, `flag_share_by_segment`, `level_shares`, `translate_options`, `gap_points` ; dans la page : `barh_by_segment`, `show_population`, `who_label` |
 
 ## 4. Cache et données de session
 
@@ -69,5 +70,24 @@ flowchart LR
 
 | `st.session_state["axe4_role_<v>"]`, `["axe4_exp_<v>"]` | filtres de l'axe 4 (rôle, expérience) | session du navigateur | clés versionnées : remises à zéro par le bouton commun |
 | `st.session_state["axe4_population_<v>"]`, `["axe4_stage_population_<v>"]`, `["axe4_topn_<v>"]`, `["axe4_clear_<v>"]` | population (tous / délégants), nombre de réponses, écarts nets | session du navigateur | onglets de l'axe 4 |
+| `st.session_state["axe5_size_<v>"]`, `["axe5_role_<v>"]`, `["axe5_industry_<v>"]` | filtres de l'axe 5 (taille, rôle, secteur) | session du navigateur | clés versionnées : remises à zéro par le bouton commun |
+| `st.session_state["axe5_indicator_<v>"]`, `["axe5_topn_<v>"]`, `["axe5_clear_<v>"]` | indicateur par taille, nombre de réponses, écarts nets | session du navigateur | onglets « Selon la taille » et « Explorer » de l'axe 5 |
 
 > Ajouter ici toute nouvelle clé de session ou fonction mise en cache.
+
+### Axe 5 : circulation des données
+
+```mermaid
+flowchart LR
+    S[components.get_survey<br/>cache] --> C[common_selection<br/>Statut]
+    C --> G[governance.add_governance_columns<br/>GovLevel, GovFramed, GovCatalogue,<br/>OrgSizeBucket, RoleBucket]
+    G --> F[population.filter_population<br/>filtres de l'axe : taille, rôle, secteur]
+    F --> K[flag_share → indicateurs st.metric]
+    F --> T[compare_shares AITry → barh_compare]
+    F --> L[level_shares → barh_compare]
+    F --> Z[flag_share_by_segment → barh_by_segment]
+    F --> E[compare_shares + compare_gaps → show_compare_chart]
+```
+
+Pas de nouveau cache : les colonnes dérivées se calculent en quelques millisecondes sur la
+sélection, et les mettre en cache créerait une entrée par combinaison de filtres.
