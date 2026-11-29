@@ -135,3 +135,17 @@ def test_compare_gaps_flags_only_gaps_beyond_margin() -> None:
     assert out.loc["x", "clear_gap"]
     assert not out.loc["y", "clear_gap"]
     assert out.index[0] == "x"  # trié par écart absolu décroissant
+
+
+def test_add_experience_bracket_categorises_properly() -> None:
+    from so_survey.population import add_experience_bracket
+
+    df = pd.DataFrame({"WorkExp": [2, 10, 25, None]})
+    out = add_experience_bracket(df)
+    assert out["ExperienceBracket"].tolist() == [
+        "Junior (< 5 ans)",
+        "Confirmé (5-14 ans)",
+        "Senior (15+ ans)",
+        None,
+    ]
+

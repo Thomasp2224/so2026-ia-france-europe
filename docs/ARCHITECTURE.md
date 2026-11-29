@@ -45,6 +45,7 @@ flowchart LR
 | Navigation et filtres communs | `app/streamlit_app.py`, `app/components.py` | `sidebar_common_filters`, `common_selection`, `selection_label` |
 | Réinitialisation des filtres | `app/components.py` | `widget_key`, `reset_filters` |
 | Légende de population | `src/so_survey/population.py`, `app/components.py` | `describe_groups`, `groups_label`, `show_groups_population` |
+| Filtre d'expérience (Axe 1) | `src/so_survey/population.py` | `add_experience_bracket`, `EXPERIENCE_BRACKETS` |
 | Effectif minimal | `src/so_survey/config.py`, `app/components.py` | `MIN_RESPONDENTS`, `enough_respondents`, `enough_in_groups` |
 | Comparaison France / Europe | `src/so_survey/analysis.py` | `compare_shares`, `margin_95`, `compare_gaps` (criblage du notebook) |
 | Figure-clé et exploration | `app/charts.py`, `app/components.py` | `barh_compare`, `show_figure`, `show_compare_chart` |
@@ -59,6 +60,7 @@ flowchart LR
 | `@st.cache_data` | `components.get_survey(year)` | processus serveur, partagé | lire le Parquet et calculer la population France + Europe une seule fois |
 | `st.session_state["filters_version"]` | compteur de réinitialisation | session du navigateur | nouvelles clés = widgets remis à leur valeur par défaut |
 | `st.session_state["employment_<v>"]` | statuts professionnels sélectionnés | session du navigateur | filtre commun, dessiné dans le point d'entrée : conservé d'une page à l'autre |
+| `st.session_state["axe1_experience_<v>"]` | tranche d'expérience professionnelle sélectionnée | session du navigateur | filtre d'axe spécifique à l'Axe 1 |
 | `st.session_state["dashboard_question_<v>"]` | question explorée du tableau de bord | session du navigateur | onglet Explorer |
 | `st.session_state["axe<n>_question_<v>"]` | question explorée d'un axe | session du navigateur | clés préfixées par axe : pas de collision entre pages |
 

@@ -25,7 +25,7 @@
 
 | Axe | Question d'approfondissement | Question-clé | Écart repéré | Responsable | Branche |
 |---|---|---|---|---|---|
-| 1 | Qui adopte et se forme à l'IA ? | `LearnAI` | se former au travail et seul : 32 % FR / 41 % UE | | `axe/1-…` |
+| 1 | Qui adopte et se forme à l'IA ? | `LearnAI` | se former au travail et seul : 32 % FR / 41 % UE | Matthieu LEGRAND | `axe/1-adoption-formation` |
 | 2 | Pourquoi les Français évitent-ils l'IA ? | `AIAvoid` | « n'évite pas » 24 % / 40 % ; écologie 19 % / 9 % | | `axe/2-…` |
 | 3 | Quels outils, et quelle souveraineté ? | `LLMHaveWorkedWith` | Mistral AI 33 % / 13 % | | `axe/3-…` |
 | 4 | Que délègue-t-on concrètement à l'IA ? | `KnowAgentDelegate` | écrire du code 66 % / 73 % | | `axe/4-…` |
@@ -106,3 +106,25 @@ dans la clé de chaque widget (`components.widget_key`).
 
 🟡 Optionnelle. Voir [docs/HARMONISATION.md](docs/HARMONISATION.md). Pas de comparaison sans
 règle écrite.
+
+## 8. Décisions de l'Axe 1 : Adoption et montée en compétence sur l'IA
+
+- ✅ **Responsable** : Matthieu LEGRAND (branche `axe/1-adoption-formation`).
+- ✅ **Question-clé** : `LearnAI` (*« In the last year, did you spend time learning AI programming or AI-enabled tooling on your own or at work? »*).
+- ✅ **Message de la vue par défaut** :
+  > « 32 % des développeurs français se forment à l'IA au travail et seuls, contre 41 % en Europe »
+- ✅ **Justification statistique des écarts mesurés** (calculs vérifiés par `notebooks/01_axe1_formation.ipynb`) :
+  - **Déficit du double apprentissage** : 32,4 % en France vs 41,4 % en Europe hors France, soit un écart net de **-9,1 points** (marge de l'écart : ±3,5 points ; écart supérieur au seuil de significativité à 95 %).
+  - **Non-apprenants** : 29,5 % des répondants français ne se sont pas formés du tout à l'IA cette année, contre 23,7 % en Europe (**+5,8 points**, marge ±3,4 points).
+  - **Chez les salariés en entreprise (`Employment == 'Employed'`)** : l'écart s'accentue encore avec **-11,4 points** sur le double apprentissage (35,8 % vs 47,1 %) et 26,5 % de non-formés en France.
+  - **Canaux d'apprentissage (`LearnAIHow`)** : les développeurs français apprennent beaucoup moins en pratiquant directement sur des outils de génération de code IA (43,0 % vs 50,6 %, **-7,6 points**, net) et boudent les formations/certifications en ligne (9,2 % vs 13,8 %, **-4,7 points**). En revanche, ils sollicitent davantage l'entraide de collègues / la formation sur le tas (43,0 % vs 38,2 %, **+4,8 points**).
+- ✅ **Filtre spécifique d'axe** :
+  - Tranches d'ancienneté professionnelle issues de `WorkExp` : `Junior (< 5 ans)`, `Confirmé (5-14 ans)`, `Senior (15+ ans)` (fonction pure `add_experience_bracket` dans `src/so_survey/population.py`).
+  - *Pourquoi ce filtre* : pour la direction de l'ESN, savoir qui former en priorité est un arbitrage budgétaire capital. L'analyse démontre que le décrochage est maximal chez les **développeurs confirmés (5-14 ans)** avec -12,3 points sur le double apprentissage, alors qu'ils portent l'architecture technique des missions clients.
+- ✅ **Indicateurs (KPIs)** :
+  - 4 métriques avec écarts comparés : Double formation (32 % vs 41 %), Aucune formation (29 % vs 24 %), Pratique sur CodeGen (43 % vs 51 %), Apprentissage entre pairs (43 % vs 38 %).
+- ✅ **Règles d'honnêteté et de rigueur** :
+  - Titre dynamique : le message assertif ne s'affiche que sur la sélection par défaut. Dès qu'un filtre (statut ou expérience) est appliqué, le titre devient neutre et descriptif.
+  - Garde-fou des petits échantillons : avertissement jaune et arrêt du rendu si l'un des groupes compte moins de 100 répondants (`MIN_RESPONDENTS`).
+  - Légende de population sous chaque figure précisant la question, l'année et les effectifs $N$.
+
