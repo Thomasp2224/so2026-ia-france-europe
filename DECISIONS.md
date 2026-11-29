@@ -28,7 +28,7 @@
 | 1 | Qui adopte et se forme à l'IA ? | `LearnAI` | se former au travail et seul : 32 % FR / 41 % UE | Matthieu LEGRAND | `axe/1-adoption-formation` |
 | 2 | Pourquoi les Français évitent-ils l'IA ? | `AIAvoid` | « n'évite pas » 24 % / 40 % ; écologie 19 % / 9 % | | `axe/2-…` |
 | 3 | Faut-il une offre souveraine (modèles français ou européens) ? | `LLMHaveWorkedWith` | Mistral AI 33 % / 13 % | Thomas | `axe/3-souverainete` |
-| 4 | Que délègue-t-on concrètement à l'IA ? | `KnowAgentDelegate` | écrire du code 66 % / 73 % | | `axe/4-…` |
+| 4 | Que délègue-t-on concrètement à l'IA ? | `KnowAgentDelegate` | aucune tâche déléguée 23 % / 17 % ; parmi les délégants, 5 tâches en médiane des deux côtés | Marwa | `axe/4-delegation` |
 | 5 | Comment les organisations encadrent-elles l'IA ? | `AIUse` | outils approuvés (`AITry`) 26 % / 33 % | | `axe/5-…` |
 
 Écarts calculés par `notebooks/00_exploration_ia.ipynb`, tous au-delà de leur marge d'erreur.
@@ -167,3 +167,39 @@ règle écrite.
   - Garde-fou des petits échantillons : avertissement jaune et arrêt du rendu si l'un des groupes compte moins de 100 répondants (`MIN_RESPONDENTS`).
   - Légende de population sous chaque figure précisant la question, l'année et les effectifs $N$.
 
+## Axe 4 · Tâches déléguées à l'IA (Marwa)
+
+Page `app/views/axe_4.py`, logique `src/so_survey/delegation.py`, tests
+`tests/test_delegation.py`, exploration `notebooks/04_axe4_delegation.ipynb`.
+
+- ✅ **Question** : quelles étapes du travail l'ESN doit-elle cibler en priorité en équipant ses
+  développeurs d'assistants et d'agents d'IA ? Le retard français vient-il de développeurs qui
+  délèguent moins de tâches, ou de développeurs qui ne délèguent rien ?
+- ✅ **Message de l'axe** : « Un développeur français sur quatre ne délègue rien à l'IA ; ceux
+  qui délèguent confient presque les mêmes tâches que leurs voisins. »
+  - Aucune tâche déléguée (« None of the above ») : France 23,2 % ± 3,7 (n = 525), Europe
+    16,9 % ± 1,0 (n = 5 882) : écart de 6,3 points, au-delà de la marge (≈ 3,8 points).
+  - Parmi les délégants (au moins une tâche) : 5 tâches en médiane dans les deux groupes
+    (n = 403 et 4 887) ; écrire du code 85,6 % contre 88,0 %, déboguer 74,4 % contre 73,8 %,
+    tests 60,0 % contre 61,2 % : écarts dans la marge, **non affirmés**.
+  - Restent en retrait chez les délégants : l'analyse de données (17,7 % contre 22,4 %) et, à la
+    limite de la marge, la revue de code (48,1 % contre 53,4 %).
+- ✅ **Deux dénominateurs, un bouton** : « Tous les répondants » (parts parmi les répondants à
+  `KnowAgentDelegate`) ou « Seulement ceux qui délèguent » (on retire ceux qui ont coché « None of
+  the above »). Le lecteur voit lui-même que l'écart vient surtout des non-délégants.
+- ✅ **Regroupement des 17 tâches en 8 étapes** (`TASK_TO_STAGE`) : écrire le code, tester,
+  déboguer, revoir le code, documenter, concevoir et planifier, exploiter la production, analyser
+  et communiquer. C'est la question de l'ESN (« quelles étapes cibler ? ») ; une personne compte
+  une fois par étape même si elle y délègue plusieurs tâches.
+- ✅ **Filtres de l'axe** (clés `axe4_*`, remis à zéro par le bouton commun) :
+  - rôle (`Role` en 3 groupes : développeur, architecte ou manager, autres rôles) : « les
+    développeurs délèguent-ils comme leurs managers ? ». Plus fin, Data/IA (31 Français) et Ops
+    (35) seraient sous le minimum ;
+  - expérience (`WorkExp` en 3 tranches : moins de 10 ans, 10 à 19, 20 et plus) : « les juniors
+    délèguent-ils plus ? ». Les tranches de l'axe 1 ne sont pas reprises : « moins de 5 ans »
+    n'aurait que 82 répondants français à cette question.
+- ✅ **Onglets** : Le constat (17 tâches, bouton de population) · Par étape du travail (8 étapes,
+  bouton de population) · Explorer (7 questions dont `AIWorkCurrentlyUse`, `AIWorkExpectMore`,
+  `AIWorkDoNotPlanToUse`, filtre « écarts nets seulement ») · Données (export CSV).
+- ✅ **Indicateurs** : part de non-délégants et nombre médian de tâches par délégant, France et
+  Europe ; « – » sous 100 répondants.

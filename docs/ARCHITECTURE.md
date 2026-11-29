@@ -12,7 +12,7 @@ l'interface.
 | Couche | Fichiers | Importe Streamlit ? | Rôle |
 |---|---|---|---|
 | Ingestion | `get_data.py`, `src/so_survey/loading.py` | non | télécharger, contrôler, convertir en Parquet, charger |
-| Analyse | `src/so_survey/` : `regions.py`, `population.py`, `analysis.py`, `harmonisation.py`, `config.py` | non | définir France / Europe, filtrer, compter, comparer des parts avec leur marge, harmoniser 2025 → 2026 |
+| Analyse | `src/so_survey/` : `regions.py`, `population.py`, `analysis.py`, `harmonisation.py`, `config.py`, `delegation.py` (axe 4) | non | définir France / Europe, filtrer, compter, comparer des parts avec leur marge, harmoniser 2025 → 2026 |
 | Interface | `app/streamlit_app.py`, `app/components.py`, `app/charts.py`, `app/views/` | oui | cache, filtres, garde-fous, mise en page, figures |
 
 Les fonctions de `src/so_survey/` sont pures (DataFrame → DataFrame), vérifiables dans un
@@ -52,6 +52,7 @@ flowchart LR
 | Axe 3 : souveraineté | `src/so_survey/sovereignty.py`, `app/views/axe_3.py` | `vendor_funnel`, `origin_shares`, `add_org_size_group`, `selects` |
 | Comparaison 2025 (option) | `src/so_survey/harmonisation.py` | `HarmonisationRule`, `harmonise` |
 | Tableau de bord principal | `app/views/dashboard.py` | — |
+| Axe 4 · délégation : non-délégants, tâches par délégant, étapes du travail | `src/so_survey/delegation.py`, `app/views/axe_4.py` | `add_delegation_columns`, `delegators`, `none_share`, `median_tasks`, `stage_shares`, `translate_tasks`, `role_group`, `exp_group` ; dans la page : `population_for`, `show_population`, `who_label` |
 | Axes 1 à 5 | `app/views/axe_<n>.py` | — |
 
 ## 4. Cache et données de session
@@ -65,5 +66,8 @@ flowchart LR
 | `st.session_state["dashboard_question_<v>"]` | question explorée du tableau de bord | session du navigateur | onglet Explorer |
 | `st.session_state["axe3_size_<v>"]` | taille d'organisation (axe 3) | session du navigateur | filtre propre à l'axe 3 |
 | `st.session_state["axe<n>_question_<v>"]` | question explorée d'un axe | session du navigateur | clés préfixées par axe : pas de collision entre pages |
+
+| `st.session_state["axe4_role_<v>"]`, `["axe4_exp_<v>"]` | filtres de l'axe 4 (rôle, expérience) | session du navigateur | clés versionnées : remises à zéro par le bouton commun |
+| `st.session_state["axe4_population_<v>"]`, `["axe4_stage_population_<v>"]`, `["axe4_topn_<v>"]`, `["axe4_clear_<v>"]` | population (tous / délégants), nombre de réponses, écarts nets | session du navigateur | onglets de l'axe 4 |
 
 > Ajouter ici toute nouvelle clé de session ou fonction mise en cache.
