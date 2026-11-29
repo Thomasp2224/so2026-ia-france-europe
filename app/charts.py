@@ -58,12 +58,14 @@ def barh_compare(
     title: str,
     xlabel: str,
     order: list[str] | None = None,
+    emphasize: set[str] | None = None,
 ) -> Figure:
     """Paires de barres par option : le premier groupe en couleur, le second en gris, avec la
     marge d'erreur à 95 % (trait noir) pour que le lecteur juge si l'écart est réel.
 
     `table` : sortie de `analysis.compare_shares` (option, group, share, margin).
     `order` : ordre des options de haut en bas ; par défaut, part décroissante du 1er groupe.
+    `emphasize` : options dont le libellé est mis en gras (celles qui portent le message).
     """
     if not {"option", "group", "share", "margin"}.issubset(table.columns):
         raise ValueError("Table attendue : sortie de analysis.compare_shares")
@@ -90,6 +92,9 @@ def barh_compare(
             label=label,
         )
     ax.set_yticks(y, [textwrap.fill(str(o), LABEL_WIDTH) for o in wide.index])
+    for tick, option in zip(ax.get_yticklabels(), wide.index, strict=True):
+        if option in (emphasize or set()):
+            tick.set_fontweight("bold")
     ax.legend(loc="lower right", frameon=False)
     _style(ax, title, xlabel)
     return fig
