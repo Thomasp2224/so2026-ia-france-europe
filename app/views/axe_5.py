@@ -1,4 +1,4 @@
-"""Axe 5 · Organisation et gouvernance de l'IA (branche axe/5-gouvernance).
+"""Axe 5 · Organisation et gouvernance de l'IA (Antoine, branche axe/5-gouvernance).
 
 Question pour l'ESN : comment encadrer l'usage de l'IA par ses développeurs (outils approuvés,
 consignes, critères de choix) ? Les développeurs français sont-ils mieux ou moins bien encadrés

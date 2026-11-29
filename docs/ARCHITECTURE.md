@@ -53,7 +53,7 @@ flowchart LR
 | Comparaison 2025 (option) | `src/so_survey/harmonisation.py` | `HarmonisationRule`, `harmonise` |
 | Tableau de bord principal | `app/views/dashboard.py` | — |
 | Axe 4 · délégation : non-délégants, tâches par délégant, étapes du travail | `src/so_survey/delegation.py`, `app/views/axe_4.py` | `add_delegation_columns`, `delegators`, `none_share`, `median_tasks`, `stage_shares`, `translate_tasks`, `role_group`, `exp_group` ; dans la page : `population_for`, `show_population`, `who_label` |
-| Axes 1 à 4 | `app/views/axe_<n>.py` | — |
+| Axes 1 et 2 | `app/views/axe_<n>.py` | — |
 | Axe 5 · gouvernance : niveaux d'encadrement, catalogue d'outils, taille d'entreprise | `src/so_survey/governance.py`, `app/views/axe_5.py` | `add_governance_columns`, `flag_share`, `flag_share_by_segment`, `level_shares`, `translate_options`, `gap_points` ; dans la page : `barh_by_segment`, `show_population`, `who_label` |
 
 ## 4. Cache et données de session

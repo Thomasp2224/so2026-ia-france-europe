@@ -29,7 +29,7 @@
 | 2 | Pourquoi les Français évitent-ils l'IA ? | `AIAvoid` | « n'évite pas » 24 % / 40 % ; écologie 19 % / 9 % | | `axe/2-…` |
 | 3 | Faut-il une offre souveraine (modèles français ou européens) ? | `LLMHaveWorkedWith` | Mistral AI 33 % / 13 % | Thomas | `axe/3-souverainete` |
 | 4 | Que délègue-t-on concrètement à l'IA ? | `KnowAgentDelegate` | aucune tâche déléguée 23 % / 17 % ; parmi les délégants, 5 tâches en médiane des deux côtés | Marwa | `axe/4-delegation` |
-| 5 | Comment les organisations encadrent-elles l'IA ? | `AITry` (+ `AIUse`) | « quelques outils approuvés » 26 % / 33 % ; 31 % / 45 % au-delà de 1 000 salariés | | `axe/5-gouvernance` |
+| 5 | Comment les organisations encadrent-elles l'IA ? | `AITry` (+ `AIUse`) | « quelques outils approuvés » 26 % / 33 % ; 31 % / 45 % au-delà de 1 000 salariés | Antoine | `axe/5-gouvernance` |
 
 Écarts calculés par `notebooks/00_exploration_ia.ipynb`, tous au-delà de leur marge d'erreur.
 À noter : **pas d'écart net sur la confiance (`AITrust`) ni l'attitude (`AISentiment`)** : les
@@ -204,7 +204,7 @@ Page `app/views/axe_4.py`, logique `src/so_survey/delegation.py`, tests
 - ✅ **Indicateurs** : part de non-délégants et nombre médian de tâches par délégant, France et
   Europe ; « – » sous 100 répondants.
 
-## 8. Axe 5 : organisation et gouvernance de l'IA
+## Axe 5 · Organisation et gouvernance de l'IA (Antoine)
 
 Page `app/views/axe_5.py`, logique `src/so_survey/governance.py`, tests
 `tests/test_governance.py`, exploration `notebooks/05_gouvernance_ia.ipynb`.
