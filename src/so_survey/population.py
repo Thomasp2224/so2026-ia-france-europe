@@ -74,3 +74,26 @@ def groups_label(populations: tuple[Population, ...]) -> str:
         raise ValueError("Aucune population à décrire.")
     parts = " · ".join(f"{p.who} : n = {fmt_int(p.n)}" for p in populations)
     return f"{parts} (enquête {populations[0].year})"
+
+
+EXPERIENCE_BRACKETS: tuple[str, ...] = (
+    "Junior (< 5 ans)",
+    "Confirmé (5-14 ans)",
+    "Senior (15+ ans)",
+)
+
+
+def add_experience_bracket(df: pd.DataFrame, col: str = "WorkExp") -> pd.DataFrame:
+    """Ajoute la colonne 'ExperienceBracket' catégorisant les années d'expérience."""
+    if col not in df.columns:
+        return df
+    years = pd.to_numeric(get_column(df, col), errors="coerce")
+    brackets = pd.cut(
+        years,
+        bins=[-1, 4, 14, 100],
+        labels=list(EXPERIENCE_BRACKETS),
+    )
+    return df.assign(
+        ExperienceBracket=brackets.astype(object).where(brackets.notna(), None)
+    )
+
