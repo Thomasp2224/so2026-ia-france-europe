@@ -12,6 +12,7 @@ from matplotlib.figure import Figure
 
 from charts import ACCENT, GREY
 from so_survey.config import MAIN_YEAR, MIN_RESPONDENTS, SAMPLE_DISCLAIMER
+from so_survey.download import ensure_survey
 from so_survey.loading import is_available, load_survey
 from so_survey.population import Population, filter_population, fmt_int, groups_label
 from so_survey.regions import REGION_COLUMN, REGIONS, add_region, in_scope
@@ -32,12 +33,24 @@ def get_survey(year: int) -> pd.DataFrame:
     return in_scope(add_region(load_survey(year)))
 
 
+@st.cache_resource(show_spinner="Premier lancement : téléchargement de l'enquête (~120 Mo)…")
+def download_survey(year: int) -> None:
+    """Télécharge les données une seule fois par serveur. Sur un hébergement (Streamlit
+    Community Cloud), le dépôt est cloné sans `data/`, jamais versionné. Une exception n'est
+    pas mise en cache : la réexécution suivante retente le téléchargement."""
+    ensure_survey(year)
+
+
 def require_data(year: int = MAIN_YEAR) -> pd.DataFrame:
-    """Renvoie les données de `year` ou arrête la page avec la marche à suivre."""
+    """Renvoie les données de `year`, téléchargées si absentes, ou arrête la page en
+    expliquant pourquoi et comment les obtenir à la main."""
     if not is_available(year):
-        st.error(f"Données {year} absentes.")
-        st.code("uv run python get_data.py", language="bash")
-        st.stop()
+        try:
+            download_survey(year)
+        except (OSError, ValueError) as exc:  # réseau (URLError hérite d'OSError), fichier LFS
+            st.error(f"Données {year} absentes et téléchargement impossible : {exc}")
+            st.code("uv run python get_data.py", language="bash")
+            st.stop()
     return get_survey(year)
 
 

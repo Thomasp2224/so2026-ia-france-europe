@@ -27,6 +27,12 @@ Comparaison avec 2025 (optionnelle) : `uv run python get_data.py --with-2025`.
 
 Sans uv : `python -m venv .venv`, activer, puis `pip install -r requirements.txt -e .`.
 
+## Déployer (Streamlit Community Cloud)
+
+Fichier principal : `app/streamlit_app.py`, Python 3.12. Les données n'étant pas versionnées,
+l'application les télécharge elle-même au premier lancement si `data/` est vide
+(`so_survey.download.ensure_survey`, ~1 min), puis les garde pour la durée de vie du serveur.
+
 ## Vérifier
 
 ```bash
