@@ -405,6 +405,27 @@ with data:
     st.dataframe(indicators, hide_index=True)
     st.markdown("**Niveaux d'encadrement (AIUse regroupée)**")
     st.dataframe(levels, hide_index=True)
+    st.markdown(
+        "**Les deux indicateurs par taille d'entreprise** (table de l'onglet « Selon la "
+        "taille » ; segments sous l'effectif minimal inclus, mais non dessinés)"
+    )
+    by_size_table = pd.concat(
+        [
+            flag_share_by_segment(
+                selection, flag, SIZE_BUCKET_COLUMN, SIZE_BUCKETS, REGION_COLUMN, REGIONS
+            ).assign(indicateur=INDICATORS[flag][0])
+            for flag in INDICATORS
+        ],
+        ignore_index=True,
+    )
+    st.dataframe(
+        by_size_table.assign(fiable=by_size_table["n"] >= MIN_RESPONDENTS),
+        hide_index=True,
+        column_config={
+            "segment": st.column_config.TextColumn("Taille de l'entreprise"),
+            "fiable": st.column_config.CheckboxColumn(f"n ≥ {MIN_RESPONDENTS} ?"),
+        },
+    )
     st.download_button(
         "Télécharger les répondants filtrés (colonnes de l'axe, CSV)",
         data=selection[
